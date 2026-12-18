@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gerenciamento_estado_unico/controllers/state_observable.dart';
 
 void main() {
   runApp(const MyApp());
@@ -26,14 +27,36 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final counterState = CounterState();
+  final observableCounter = StateObservable(0);
+
+  @override
+  initState() {
+    observableCounter.addListener(callback);
+    super.initState();
+  }
+
+  @override
+  dispose() {
+    observableCounter.removeListener(callback);
+    super.dispose();
+  }
+
+  void callback() {
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('Gerenciamento de estado')),
       body: Center(
-        child: Column(mainAxisAlignment: .center, children: [const Text('You have pushed the button this many times:')]),
+        child: Column(
+          mainAxisAlignment: .center,
+          children: [
+            Text('Valor do estado do StateObserver: ${observableCounter.state}'),
+            ElevatedButton(onPressed: () => observableCounter.state++, child: const Text('Incrementar')),
+          ],
+        ),
       ),
     );
   }
